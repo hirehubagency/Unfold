@@ -1,10 +1,7 @@
 name: Unfold bounded counter
 on:
-  push:
-    paths:
-      - '.github/workflows/unfold-counter.yml'
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
 permissions:
   actions: write
   contents: read
