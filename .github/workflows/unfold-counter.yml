@@ -1,0 +1,32 @@
+name: Unfold bounded counter
+on:
+  push:
+    paths:
+      - '.github/workflows/unfold-counter.yml'
+  schedule:
+    - cron: '*/15 * * * *'
+permissions:
+  actions: write
+  contents: read
+jobs:
+  count:
+    if: github.run_number <= 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record independent execution
+        env:
+          GH_RUN_NUMBER: ${{ github.run_number }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "UNFOLD_EVENT=${{ github.event_name }}"
+          echo "UNFOLD_COUNTER=$GH_RUN_NUMBER"
+          echo "UNFOLD_RUN_ID=$GH_RUN_ID"
+          echo "UNFOLD_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - name: Disable schedule after the third execution
+        if: github.run_number == 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api --method PUT "repos/$GH_REPOSITORY/actions/workflows/unfold-counter.yml/disable"
+          echo "UNFOLD_AUTODISABLE=attempted"
